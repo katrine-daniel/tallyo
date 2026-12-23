@@ -217,7 +217,7 @@ export function Modal({ title, onClose, children, footer, wide }: { title: strin
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { value: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto border-b border-ink-200 dark:border-ink-800">
+    <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto overflow-y-hidden border-b border-ink-200 dark:border-ink-800">
       {tabs.map((t) => (
         <button key={t.value} role="tab" aria-selected={value === t.value} onClick={() => onChange(t.value)}
           className={`-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm font-semibold transition ${value === t.value ? 'border-brand-600 text-brand-700 dark:text-brand-300' : 'border-transparent text-ink-500 hover:text-ink-800 dark:hover:text-ink-200'}`}>

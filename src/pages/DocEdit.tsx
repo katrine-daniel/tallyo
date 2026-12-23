@@ -137,10 +137,10 @@ function Editor({ kind, existing, presetContact }: { kind: DocKind; existing?: D
         </div>
 
         <div className="mt-6 overflow-x-auto">
-          <table className="tbl min-w-[900px]">
+          <table className="tbl min-w-[1100px]">
             <thead>
               <tr>
-                <th className="w-40">Item</th><th>Description</th><th className="w-20 text-right">Qty</th><th className="w-28 text-right">Price</th>
+                <th className="w-44">Item</th><th className="min-w-[220px]">Description</th><th className="w-20 text-right">Qty</th><th className="w-28 text-right">Price</th>
                 <th className="w-20 text-right">Disc %</th><th className="w-48">Account</th>{amountsAre !== 'NOTAX' && <th className="w-44">VAT</th>}
                 {mode === 'PRO' && <th className="w-36">Project</th>}<th className="w-28 text-right">Amount</th><th className="w-10" />
               </tr>
@@ -149,7 +149,7 @@ function Editor({ kind, existing, presetContact }: { kind: DocKind; existing?: D
               {lines.map((l, i) => (
                 <tr key={l.id}>
                   <td><select className="input py-1.5" aria-label={`Line ${i + 1} item`} value={l.itemId ?? ''} onChange={(e) => pickItem(i, e.target.value)}>
-                    <option value="">-</option>{(items ?? []).filter((it) => !it.archived && (sales ? it.sells : it.buys)).map((it) => <option key={it.id} value={it.id}>{it.code}</option>)}
+                    <option value="">-</option>{(items ?? []).filter((it) => !it.archived && (sales ? it.sells : it.buys)).sort((a, b) => a.code.localeCompare(b.code)).map((it) => <option key={it.id} value={it.id}>{it.code} · {it.name}</option>)}
                   </select></td>
                   <td><input className="input py-1.5" aria-label={`Line ${i + 1} description`} value={l.description} onChange={(e) => update(i, { description: e.target.value })} /></td>
                   <td><input className="input py-1.5 text-right" aria-label={`Line ${i + 1} quantity`} inputMode="decimal" value={String(l.qty)} onChange={(e) => update(i, { qty: e.target.value as unknown as number })} /></td>

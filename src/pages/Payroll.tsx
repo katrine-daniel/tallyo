@@ -10,7 +10,7 @@ import { audit } from '../ledger/audit';
 import { calcPayslip, deletePayRun, draftPayRun, payLiability, payRunTotals, postPayRun } from '../services/payroll';
 import { useAction, useApp } from '../state/app';
 import { Icon } from '../ui/Icon';
-import { Badge, DataTable, DemoTag, Empty, Loading, Modal, MoneyField, PageHeader, ReadOnlyNotice, SelectField, Stat, Tabs, TextField } from '../ui/kit';
+import { Badge, DataTable, DemoTag, Empty, Loading, Modal, MoneyField, PageHeader, SelectField, Stat, Tabs, TextField } from '../ui/kit';
 
 export default function Payroll() {
   const { can } = useApp();
@@ -28,7 +28,7 @@ export default function Payroll() {
     }
     return { employees, runs, owed };
   }, []);
-  if (!can('payroll')) return <div><PageHeader title="Payroll" /><ReadOnlyNotice /></div>;
+  if (!can('payroll')) return <div><PageHeader title="Payroll" /><div className="card"><Empty icon="lock" title="Payroll is restricted" body="Only the Owner and Accountant roles can see pay details. Switch role from the account menu to explore payroll." /></div></div>;
   if (!data) return <Loading />;
   const active = data.employees.filter((e) => e.active);
   return (
