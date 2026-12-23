@@ -18,8 +18,8 @@ test.afterAll(async () => {
 
 test('loads the dashboard with demo data and no console errors', async () => {
   await expect(page.getByRole('heading', { name: /good (morning|afternoon|evening)/i })).toBeVisible();
-  await expect(page.getByText('Harbourlight Studio Ltd').first()).toBeVisible();
-  await expect(page.getByText(/demo feed/i).first()).toBeVisible();
+  await expect(page.getByRole('main').getByText(/Harbourlight Studio Ltd/).first()).toBeVisible();
+  await expect(page.getByRole('main').getByText(/demo feed/i).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
