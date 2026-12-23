@@ -42,10 +42,10 @@ const STREETS = ['High Street', 'Mill Lane', 'Station Road', 'Church Walk', 'Har
 const TOWNS: [string, string][] = [['Bristol', 'BS1'], ['Bath', 'BA1'], ['Cardiff', 'CF10'], ['Exeter', 'EX1'], ['Gloucester', 'GL1'], ['Swindon', 'SN1'], ['Taunton', 'TA1']];
 
 const SERVICES: [string, string, number][] = [
-  ['BRAND', 'Brand identity package', 180000], ['LOGO', 'Logo design', 65000], ['WEBDAY', 'Web design (day rate)', 52000],
-  ['COPY', 'Copywriting (per hour)', 6500], ['PHOTO', 'Product photography (half day)', 42000], ['SOCIAL', 'Social media content pack', 38000],
-  ['MOTION', 'Motion graphics (per second)', 3500], ['CONSULT', 'Creative consultancy (per hour)', 9500], ['RETAIN', 'Monthly design retainer', 120000],
-  ['SIGN', 'Signage design', 48000], ['PACK', 'Packaging design', 95000], ['MAINT', 'Website maintenance (month)', 18000],
+  ['BRAND', 'Brand identity package', 540000], ['LOGO', 'Logo design', 180000], ['WEBDAY', 'Web design (day rate)', 78000],
+  ['COPY', 'Copywriting (per hour)', 9000], ['PHOTO', 'Product photography (half day)', 102000], ['SOCIAL', 'Social media content pack', 108000],
+  ['MOTION', 'Motion graphics (per second)', 5400], ['CONSULT', 'Creative consultancy (per hour)', 14400], ['RETAIN', 'Monthly design retainer', 300000],
+  ['SIGN', 'Signage design', 144000], ['PACK', 'Packaging design', 288000], ['MAINT', 'Website maintenance (month)', 54000],
 ];
 const GOODS: [string, string, number, number, number][] = [
   // code, name, sale price, purchase cost, opening qty
@@ -54,8 +54,8 @@ const GOODS: [string, string, number, number, number][] = [
   ['NOTE', 'Branded notebook', 1250, 520, 300], ['STICK', 'Sticker sheet', 350, 110, 800], ['POSTA2', 'A2 poster', 1800, 650, 200],
 ];
 const EMPLOYEES: [string, number, string, string][] = [
-  ['Morgan Ashby', 5200000, '1257L', 'Director'], ['Rhiannon Pryce', 3800000, '1257L', 'Senior designer'],
-  ['Tomasz Wilk', 3100000, '1257L', 'Designer'], ['Esme Rutherford', 2700000, '1257L', 'Account manager'], ['Kai Mensah', 2400000, 'BR', 'Studio assistant'],
+  ['Morgan Ashby', 3600000, '1257L', 'Director'], ['Rhiannon Pryce', 3600000, '1257L', 'Senior designer'],
+  ['Tomasz Wilk', 2950000, '1257L', 'Designer'], ['Esme Rutherford', 2600000, '1257L', 'Account manager'], ['Kai Mensah', 2250000, 'BR', 'Studio assistant'],
 ];
 
 export interface SeedProgress { (pct: number, label: string): void }
@@ -95,7 +95,7 @@ async function build(progress: SeedProgress, TODAY: string): Promise<string> {
     },
   });
 
-  const current = await createBankAccount({ name: 'Business Current Account', code: '1000', sortCode: '99-41-07', accountNumber: '40112233', statementOpening: 4250000, feed: 'DEMO', colour: '#136f60' });
+  const current = await createBankAccount({ name: 'Business Current Account', code: '1000', sortCode: '99-41-07', accountNumber: '40112233', statementOpening: 6850000, feed: 'DEMO', colour: '#136f60' });
   const savings = await createBankAccount({ name: 'Business Reserve Account', code: '1010', sortCode: '99-41-07', accountNumber: '40114455', statementOpening: 2500000, feed: 'NONE', colour: '#f4683f' });
 
   /* ---------- contacts, items, employees ---------- */
@@ -139,7 +139,7 @@ async function build(progress: SeedProgress, TODAY: string): Promise<string> {
   const stockValue = GOODS.reduce((t, g) => t + g[3] * g[4], 0);
   await tx(async () => {
     const ob = await postOpeningBalances([
-      { accountId: current.id, debit: 4250000, credit: 0 },
+      { accountId: current.id, debit: 6850000, credit: 0 },
       { accountId: savings.id, debit: 2500000, credit: 0 },
       { accountId: 'acc_1500', debit: 680000, credit: 0 }, { accountId: 'acc_1505', debit: 0, credit: 210000 },
       { accountId: 'acc_1510', debit: 960000, credit: 0 }, { accountId: 'acc_1515', debit: 0, credit: 320000 },
@@ -149,7 +149,7 @@ async function build(progress: SeedProgress, TODAY: string): Promise<string> {
       { accountId: 'acc_2500', debit: 0, credit: 1500000 },
       { accountId: 'acc_2400', debit: 0, credit: 200000 },
       { accountId: 'acc_3000', debit: 0, credit: 10000 },
-      { accountId: 'acc_3100', debit: 0, credit: 4250000 + 2500000 + 680000 - 210000 + 960000 - 320000 + 1800000 - 600000 + stockValue - 320000 - 1500000 - 200000 - 10000 },
+      { accountId: 'acc_3100', debit: 0, credit: 6850000 + 2500000 + 680000 - 210000 + 960000 - 320000 + 1800000 - 600000 + stockValue - 320000 - 1500000 - 200000 - 10000 },
     ]);
     for (const [i, g] of GOODS.entries()) {
       await db.stockMoves.add({ id: uid('sm_'), itemId: goods[i].id, date: addDays(start, -1), qty: g[4], totalCost: g[3] * g[4], journalId: ob!.id, kind: 'OPENING' });
@@ -196,7 +196,7 @@ async function build(progress: SeedProgress, TODAY: string): Promise<string> {
           lines.push(lineFor(g, ['BC500', 'FLY1K', 'ROLL'].includes(g.code) ? pick([1, 2, 3, 5]) : pick([5, 10, 20, 25]), tax, { accountId: foreign ? 'acc_4020' : 'acc_4010' }));
         } else {
           const s = pick(services);
-          const qty = s.code === 'COPY' || s.code === 'CONSULT' ? between(2, 16) : s.code === 'MOTION' ? between(15, 60) : s.code === 'WEBDAY' ? pick([1, 2, 3, 1.5]) : 1;
+          const qty = s.code === 'COPY' || s.code === 'CONSULT' ? between(6, 30) : s.code === 'MOTION' ? between(30, 90) : s.code === 'WEBDAY' ? pick([2, 3, 4, 5, 2.5]) : 1;
           const proj = c.id === projects[0].contactId ? projects[0].id : c.id === projects[1].contactId ? projects[1].id : c.id === projects[2].contactId ? projects[2].id : undefined;
           lines.push(lineFor(s, qty, tax, { accountId: foreign ? 'acc_4020' : 'acc_4000', projectId: proj, discountBp: r() < 0.1 ? 1000 : undefined }));
         }

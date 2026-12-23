@@ -1,4 +1,4 @@
-import { BACKUP_TABLES, db, meta, useCompanyDb, type CompanyMeta, type PlanId } from '../db/db';
+import { BACKUP_TABLES, TallyoDB, db, meta, useCompanyDb, type CompanyMeta, type PlanId } from '../db/db';
 import type { Account, BankAccount, CompanySettings, User } from '../db/types';
 import { addDays, today } from '../lib/dates';
 import { uid } from '../lib/id';
@@ -158,7 +158,6 @@ export async function restoreBackup(data: unknown) {
 }
 
 export async function deleteCompany(id: string) {
-  const { TallyoDB } = await import('../db/db');
   if (db.companyId === id) db.close();
   await new TallyoDB(id).delete();
   await meta.companies.delete(id);

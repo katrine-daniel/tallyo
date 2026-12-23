@@ -2,7 +2,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { db } from '../../src/db/db';
 import { setToday, addDays } from '../../src/lib/dates';
 import { seedDemoCompany } from '../../src/seed/demo';
-import { aged, balanceSheet, trialBalance, vatReturn } from '../../src/ledger/reports';
+import { aged, balanceSheet, profitAndLoss, trialBalance, vatReturn } from '../../src/ledger/reports';
+import { financialYear } from '../../src/lib/dates';
 import { bankSummary } from '../../src/services/bank';
 import { getSettings } from '../../src/services/company';
 import { docBalances } from '../../src/services/docs';
@@ -103,5 +104,16 @@ describe('demo seed', () => {
     const lines = await db.lines.where('accountId').equals('acc_1200').toArray();
     expect(value).toBe(lines.reduce((t, l) => t + l.debit - l.credit, 0));
     for (const p of pos.values()) expect(p.qty).toBeGreaterThanOrEqual(0);
+  });
+
+  it('looks like a plausible, solvent small business', async () => {
+    const s = await getSettings();
+    const fy = financialYear(TODAY, s.fyEndMonth, s.fyEndDay);
+    const [accounts, lines, banks] = await Promise.all([db.accounts.toArray(), db.lines.toArray(), db.bankAccounts.toArray()]);
+    const pl = profitAndLoss(accounts, lines, fy.start, TODAY);
+    const balances = banks.map((b) => lines.filter((l) => l.accountId === b.id).reduce((t, l) => t + l.debit - l.credit, 0));
+    console.log(`sales ${pl.income.total / 100}, net profit ${pl.netProfit / 100}, banks ${balances.map((b) => b / 100).join(' / ')}`);
+    expect(pl.netProfit).toBeGreaterThan(0);
+    for (const b of balances) expect(b).toBeGreaterThan(0);
   });
 });
