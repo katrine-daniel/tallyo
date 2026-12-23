@@ -50,8 +50,7 @@ test('create an invoice, approve it and record a part payment', async () => {
   await page.getByRole('button', { name: 'Save & approve' }).click();
   await expect(page.getByRole('heading', { name: /Invoice INV-\d+/ })).toBeVisible();
   const due = page.getByTestId('amount-due');
-  const total = (await due.textContent()) ?? '';
-  expect(total).toContain('£4,320.00'); // 2 x £1,800 + 20% VAT
+  await expect(due).toContainText('£4,320.00'); // 2 x £1,800 + 20% VAT
 
   await page.getByRole('button', { name: 'Record payment' }).first().click();
   await page.getByLabel('Payment amount').fill('1000');

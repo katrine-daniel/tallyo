@@ -101,7 +101,7 @@ export default function DocView() {
             <div className="flex justify-between"><dt>Subtotal</dt><dd className="tabular-nums">{fmtMoney(doc.net, doc.currency)}</dd></div>
             <div className="flex justify-between"><dt>VAT</dt><dd className="tabular-nums">{fmtMoney(doc.vat, doc.currency)}</dd></div>
             <div className="flex justify-between border-t border-ink-200 pt-2 text-base font-bold dark:border-ink-700"><dt>Total</dt><dd className="tabular-nums">{fmtMoney(doc.total, doc.currency)}</dd></div>
-            {postable && !isDraft && doc.status !== 'VOIDED' && <div className="flex justify-between text-base font-bold text-brand-700 dark:text-brand-300"><dt>{doc.kind === 'SCN' || doc.kind === 'PCN' ? 'Remaining credit' : 'Amount due'}</dt><dd className="tabular-nums" data-testid="amount-due">{fmtMoney(due, doc.currency)}</dd></div>}
+            {postable && !isDraft && doc.status !== 'VOIDED' && <div className="flex justify-between text-base font-bold text-brand-700 dark:text-brand-300"><dt>{doc.kind === 'SCN' || doc.kind === 'PCN' ? 'Remaining credit' : 'Amount due'}</dt><dd className="tabular-nums" data-testid="amount-due">{balances ? fmtMoney(due, doc.currency) : '…'}</dd></div>}
           </dl>
           {doc.notes && <p className="border-t border-ink-100 px-5 py-3 text-sm text-ink-600 dark:border-ink-800 dark:text-ink-300">{doc.notes}</p>}
         </div>
