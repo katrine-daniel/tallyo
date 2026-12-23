@@ -24,9 +24,11 @@ test('loads the dashboard with demo data and no console errors', async () => {
 });
 
 test('deep links survive a full page reload (no 404)', async () => {
-  const res = await page.goto('./#/reports/trial-balance');
+  await page.goto('./#/reports/trial-balance');
+  await expect(page.getByRole('heading', { name: 'Trial balance' })).toBeVisible();
+  // A full reload of a deep link must be served by the static host (HashRouter keeps routes client-side).
+  const res = await page.reload();
   expect(res?.status()).toBe(200);
-  await page.reload();
   await expect(page.getByRole('heading', { name: 'Trial balance' })).toBeVisible();
   await expect(page.getByTestId('report-check').first()).toHaveAttribute('data-ok', '1');
 });
@@ -58,12 +60,12 @@ test('create an invoice, approve it and record a part payment', async () => {
 
   await page.getByRole('button', { name: 'Record payment' }).first().click();
   await page.getByRole('dialog').getByRole('button', { name: 'Record payment' }).click();
-  await expect(page.getByText('Paid', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('main').getByText('Paid', { exact: true }).first()).toBeVisible();
 });
 
 test('download an invoice PDF', async () => {
   const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: /more/i }).click();
+  await page.getByRole('button', { name: 'More', exact: true }).click();
   await page.getByRole('menuitem', { name: /download pdf/i }).click();
   expect((await download).suggestedFilename()).toMatch(/INV-\d+\.pdf$/);
 });
